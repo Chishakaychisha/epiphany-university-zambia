@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!--====== Required meta tags ======-->
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="description" content="Student and Staff Login Portal for Epiphany University Zambia. Access your academic dashboard, grades, courses, and digital learning workspace.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <!--====== Title ======-->
+    <title>Student Management System Portal | Epiphany University Zambia</title>
+    
+    <!--====== Favicon Icon ======-->
+    <link rel="shortcut icon" href="images/favicon.png" type="image/png">
+
+    <!--====== Bootstrap css ======-->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+
+    <!--====== Main Stylesheet (includes preloader & rubix-cube) ======-->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!--====== Fontawesome css ======-->
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    
+    <!--====== Google Fonts ======-->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #07294d;
+            --primary-light: #0d3b6c;
+            --secondary: #ffc600;
+            --accent: #00f2fe;
+            --dark-bg: #030f26;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .glowing-orbs {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.35;
+            animation: orbFloat 20s infinite alternate ease-in-out;
+        }
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #07294d 0%, #00f2fe 100%);
+            top: -10%;
+            right: 10%;
+        }
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #9b51e0 0%, #ffc600 100%);
+            bottom: -15%;
+            left: 10%;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #ff2a5f 0%, #07294d 100%);
+            top: 40%;
+            left: 45%;
+            opacity: 0.15;
+            animation-duration: 25s;
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 40px) scale(1.15); }
+        }
+
+        /* Particle Background Canvas */
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Portal Navigation Header */
+        .portal-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 24px 40px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .portal-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none !important;
+        }
+        .portal-logo img {
+            max-height: 45px;
+            margin-right: 12px;
+        }
+        .portal-logo h4 {
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 20px;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+        .portal-logo span {
+            color: var(--secondary);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: block;
+        }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: #ffffff !important;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .back-btn:hover {
+            background: #ffffff;
+            color: var(--primary) !important;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Glassmorphism Login Container */
+        .login-wrapper {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(10, 25, 50, 0.5);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 45px 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--secondary));
+            background-size: 200% auto;
+            animation: borderGlow 4s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .login-title-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .login-title-section h2 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 32px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 30%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login-title-section p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Tabs Switcher */
+        .portal-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 6px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 30px;
+        }
+        .portal-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-muted);
+            border: none;
+            background: transparent;
+        }
+        .portal-tab.active {
+            background: var(--primary-light);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(13, 59, 108, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Form Controls with Floating Labels */
+        .form-group-custom {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        .form-input-custom {
+            width: 100%;
+            height: 54px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 15px;
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-input-custom:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+        .form-label-custom {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        /* Floating label states */
+        .form-input-custom:focus ~ .form-label-custom,
+        .form-input-custom:not(:placeholder-shown) ~ .form-label-custom {
+            top: -1px;
+            left: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            background-color: #051430;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Eye Icon For Password Toggle */
+        .password-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            z-index: 5;
+        }
+        .password-toggle:hover {
+            color: var(--accent);
+        }
+
+        /* Options row (Remember & Forgot) */
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .remember-checkbox input {
+            margin-right: 8px;
+            accent-color: var(--accent);
+        }
+        .forgot-link {
+            color: var(--secondary) !important;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s ease;
+        }
+        .forgot-link:hover {
+            text-decoration: underline !important;
+            opacity: 0.9;
+        }
+
+        /* Cyber Sign In Button */
+        .signin-btn {
+            width: 100%;
+            height: 54px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #1e4d82 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .signin-btn:hover {
+            background: linear-gradient(135deg, #1e4d82 0%, var(--primary-light) 100%);
+            box-shadow: 0 10px 25px rgba(7, 41, 77, 0.4);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .signin-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Simulated loading spinner inside button */
+        .btn-spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success Dashboard State */
+        .success-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #04122d;
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            animation: zoomIn 0.5s ease-out forwards;
+        }
+        @keyframes zoomIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid #28a745;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 30px rgba(40, 167, 69, 0.3);
+            animation: pulseSuccess 2s infinite;
+        }
+        @keyframes pulseSuccess {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        .success-overlay h3 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 26px;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .success-overlay p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 30px;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        /* Success Simulated Panel Info */
+        .student-mock-info {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            width: 100%;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .student-mock-info div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .student-mock-info div:last-child {
+            margin-bottom: 0;
+        }
+        .student-mock-info span.lbl {
+            color: var(--text-muted);
+        }
+        .student-mock-info span.val {
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .portal-logout-btn {
+            background: #ffc600;
+            border: none;
+            color: var(--primary) !important;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .portal-logout-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 198, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Footer Copyright info */
+        .portal-footer-info {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .portal-footer-info a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .portal-footer-info a:hover {
+            color: var(--secondary);
+        }
+    </style>
+
+    <style>
+        /* Override preloader background to match portal dark theme */
+        .preloader {
+            background-color: #030f26 !important;
+        }
+        .preloader .color-1 {
+            background-color: #00f2fe !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!--====== PRELOADER PART START ======-->
+
+    <div class="preloader">
+        <div class="loader rubix-cube">
+            <div class="layer layer-1"></div>
+            <div class="layer layer-2"></div>
+            <div class="layer layer-3 color-1"></div>
+            <div class="layer layer-4"></div>
+            <div class="layer layer-5"></div>
+            <div class="layer layer-6"></div>
+            <div class="layer layer-7"></div>
+            <div class="layer layer-8"></div>
+        </div>
+    </div>
+
+    <!--====== PRELOADER PART END ======-->
+
+    <!--====== Ambient Glowing backgrounds ======-->
+    <div class="glowing-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!--====== Connecting Particle Background ======-->
+    <canvas id="particleCanvas"></canvas>
+
+    <!--====== Header Navbar ======-->
+    <header class="portal-header">
+        <a href="index.html" class="portal-logo">
+            <img src="images/logo.png" alt="Logo">
+            <div>
+                <h4>EPIPHANY UNIVERSITY</h4>
+                <span>Student Management System Portal</span>
+            </div>
+        </a>
+        <a href="index.html" class="back-btn"><i class="fa fa-arrow-left mr-2"></i>Back to Website</a>
+    </header>
+
+    <!--====== Login Wrapper Card ======-->
+    <div class="login-wrapper">
+        <div class="login-card" id="loginCard">
+            <!-- Simulated Success Overlay Dashboard -->
+            <div class="success-overlay" id="successOverlay">
+                <div class="success-icon">
+                    <i class="fa fa-check"></i>
+                </div>
+                <h3>Welcome Back!</h3>
+                <p id="successMessage">Successfully authenticated to Student Management System Student Digital Workspace.</p>
+                
+                <div class="student-mock-info">
+                    <div>
+                        <span class="lbl">Account Holder</span>
+                        <span class="val" id="mockName">Chisha K. Mulenga</span>
+                    </div>
+                    <div>
+                        <span class="lbl">ID Number</span>
+                        <span class="val" id="mockId">EP-2026-1049</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Current Program</span>
+                        <span class="val" id="mockProg">BSc in Cyber Security (Year 1)</span>
+                    </div>
+                    <div>
+                        <span class="lbl">Campus</span>
+                        <span class="val">Matero Main Campus</span>
+                    </div>
+                </div>
+
+                <button class="portal-logout-btn" onclick="resetPortal()">Logout Portal</button>
+            </div>
+
+            <!-- Header Info -->
+            <div class="login-title-section">
+                <h2>Student Management System</h2>
+                <p>Access your student workspace or staff administrative portal.</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="portal-tabs">
+                <button class="portal-tab active" id="studentTab" onclick="switchPortalTab('student')">Student Portal</button>
+                <button class="portal-tab" id="staffTab" onclick="switchPortalTab('staff')">Staff Portal</button>
+            </div>
+
+            <!-- Form -->
+            <form id="portalLoginForm" onsubmit="handlePortalSubmit(event)">
+                <!-- Identity ID field -->
+                <div class="form-group-custom">
+                    <input type="text" id="portalId" class="form-input-custom" placeholder=" " required autocomplete="off">
+                    <label class="form-label-custom" id="portalIdLabel">Student ID Number *</label>
+                    <small id="idHelpText" class="form-text text-muted mt-2" style="font-size: 11px; padding-left: 2px;">
+                        Format: EP-2026-XXXX (Student)
+                    </small>
+                </div>
+
+                <!-- Password field -->
+                <div class="form-group-custom">
+                    <input type="password" id="portalPass" class="form-input-custom" placeholder=" " required>
+                    <label class="form-label-custom">Access Password *</label>
+                    <i class="fa fa-eye-slash password-toggle" id="passToggle" onclick="togglePasswordVisibility()"></i>
+                </div>
+
+                <!-- Options -->
+                <div class="options-row">
+                    <label class="remember-checkbox">
+                        <input type="checkbox"> Remember Session
+                    </label>
+                    <a href="#" class="forgot-link" onclick="alert('Password retrieval sequence initialized.\nAn access recovery link will be sent to your registered academic email address.')">Forgot Password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="signin-btn" id="signInBtn">
+                    <div class="btn-spinner" id="btnSpinner"></div>
+                    <span id="btnText">Sign In Workspace</span>
+                </button>
+            </form>
+
+            <div class="portal-footer-info">
+                <p>&copy; 2026 Epiphany University Zambia. All Rights Reserved.</p>
+                <p class="mt-1"><a href="contact.html">Help Desk Support</a> &bull; <a href="contact.html">Privacy Regulations</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!--====== JavaScript Library ======-->
+    <script src="js/vendor/jquery-1.12.4.min.js"></script>
+
+    <!--====== Preloader Dismiss ======-->
+    <script>
+        // Dismiss the preloader once the page is fully loaded
+        $(window).on('load', function() {
+            $('.preloader').fadeOut(600);
+        });
+    </script>
+
+    <!--====== Particle Constellation Animation Logic ======-->
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const maxParticles = 65;
+
+        // Set Canvas dimensions
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
+                if (this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
+                ctx.fill();
+            }
+        }
+
+        // Initialize particles
+        for (let i = 0; i < maxParticles; i++) {
+            particles.push(new Particle());
+        }
+
+        // Draw connections
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 242, 254, ${0.15 * (1 - dist/130)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Loop animation
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            drawLines();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // ====== Portal Interface Switcher & Submit Logic ======
+        let currentTab = 'student';
+
+        function switchPortalTab(tab) {
+            currentTab = tab;
+            const studentTab = document.getElementById('studentTab');
+            const staffTab = document.getElementById('staffTab');
+            const idLabel = document.getElementById('portalIdLabel');
+            const idHelp = document.getElementById('idHelpText');
+
+            if (tab === 'student') {
+                studentTab.classList.add('active');
+                staffTab.classList.remove('active');
+                idLabel.textContent = 'Student ID Number *';
+                idHelp.textContent = 'Format: EP-2026-XXXX (Student)';
+                document.getElementById('portalId').placeholder = ' ';
+            } else {
+                staffTab.classList.add('active');
+                studentTab.classList.remove('active');
+                idLabel.textContent = 'Staff Username or Email *';
+                idHelp.textContent = 'Format: name.surname@epiphany.edu.zm (Staff)';
+                document.getElementById('portalId').placeholder = ' ';
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('portalPass');
+            const passToggle = document.getElementById('passToggle');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                passToggle.classList.remove('fa-eye-slash');
+                passToggle.classList.add('fa-eye');
+            } else {
+                passInput.type = 'password';
+                passToggle.classList.remove('fa-eye');
+                passToggle.classList.add('fa-eye-slash');
+            }
+        }
+
+        function handlePortalSubmit(e) {
+            e.preventDefault();
+
+            const portalId = document.getElementById('portalId').value.trim();
+            const btnSpinner = document.getElementById('btnSpinner');
+            const btnText = document.getElementById('btnText');
+            const signInBtn = document.getElementById('signInBtn');
+
+            // Show interactive loading spinner
+            btnSpinner.style.display = 'inline-block';
+            btnText.textContent = 'Authenticating Securely...';
+            signInBtn.disabled = true;
+
+            setTimeout(() => {
+                btnSpinner.style.display = 'none';
+                signInBtn.disabled = false;
+                
+                // Show success screen dashboard mock details
+                const successOverlay = document.getElementById('successOverlay');
+                const successMsg = document.getElementById('successMessage');
+                const mockName = document.getElementById('mockName');
+                const mockId = document.getElementById('mockId');
+                const mockProg = document.getElementById('mockProg');
+
+                if (currentTab === 'student') {
+                    successMsg.textContent = 'Successfully authenticated to Student Management System Student Digital Workspace.';
+                    mockName.textContent = 'Chisha K. Mulenga';
+                    mockId.textContent = portalId ? portalId.toUpperCase() : 'EP-2026-1049';
+                    mockProg.textContent = 'BSc in Cyber Security (Year 1)';
+                } else {
+                    successMsg.textContent = 'Successfully authenticated to Administrative Management Portal.';
+                    mockName.textContent = 'Dr. Emmanuel Banda';
+                    mockId.textContent = portalId.toLowerCase();
+                    mockProg.textContent = 'Office of the Vice Chancellor (Staff)';
+                }
+
+                successOverlay.style.display = 'flex';
+            }, 2200); // 2.2 seconds simulated secure cryptography authentication
+        }
+
+        function resetPortal() {
+            document.getElementById('successOverlay').style.display = 'none';
+            document.getElementById('portalLoginForm').reset();
+            document.getElementById('btnText').textContent = 'Sign In Workspace';
+        }
+    </script>
+</body>
+</html>
